@@ -1,0 +1,48 @@
+@startuml
+' Sensors-Service Code Diagram
+
+class SensorsController {
+    +createSensor(dto: CreateSensorDto)
+    +updateSensor(id: string, dto: UpdateSensorDto)
+    +deleteSensor(id: string)
+    +getSensor(id: string)
+    +getSensorsByUser(userId: string)
+}
+
+class SensorsManager {
+    +createSensor(dto: CreateSensorDto)
+    +updateSensor(id: string, dto: UpdateSensorDto)
+    +deleteSensor(id: string)
+    +getSensor(id: string)
+    +getSensorsByUser(userId: string)
+}
+
+class SensorsRepository {
+    +insert(sensor: SensorEntity)
+    +update(id: string, sensor: SensorEntity)
+    +delete(id: string)
+    +findById(id: string): SensorEntity
+    +findByUserId(userId: string): List<SensorEntity>
+}
+
+class SchemaValidator {
+    +validateCreateSensor(dto: CreateSensorDto): void
+    +validateUpdateSensor(dto: UpdateSensorDto): void
+}
+
+' DTO / Entity
+class CreateSensorDto
+class UpdateSensorDto
+class SensorEntity
+
+' Relationships
+SensorsController --> SensorsManager : calls
+SensorsManager --> SensorsRepository : calls
+SensorsController --> SchemaValidator : validates
+SensorsRepository --> SensorEntity : manages
+SensorsController --> CreateSensorDto
+SensorsController --> UpdateSensorDto
+SensorsManager --> CreateSensorDto
+SensorsManager --> UpdateSensorDto
+
+@enduml

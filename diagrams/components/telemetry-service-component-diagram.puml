@@ -1,0 +1,23 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+System_Ext(apiGateway, "API Gateway", "Routes user API requests to services")
+System_Ext(devices, "IoT Devices", "Static sensors like gates, lights, heating")
+
+' --- Components inside Telemetry Service ---
+Component(controller, "TelemetryController", "Express.js", "Handles incoming REST API requests for sensor states")
+Component(service, "TelemetryManager", "TypeScript Service", "Fetches current state from static sensors on demand")
+Component(repository, "TelemetryRepository", "Knex / TypeORM", "Reads sensor configuration from DB")
+
+' --- Relationships ---
+Rel(apiGateway, controller, "Requests current sensor states", "REST")
+Rel(controller, service, "Delegates logic to fetch current states")
+Rel(service, repository, "Reads sensor configuration (type, protocol, ID)", "SQL")
+Rel(service, devices, "Fetches current state from sensors", "REST")
+
+' Layout hints for cleaner diagram
+Lay_D(controller, service)
+Lay_D(service, repository)
+Lay_R(service, devices)
+
+@enduml

@@ -1,0 +1,16 @@
+@startuml Basic Sample
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(admin, "Administrator")
+Person(user, "User")
+
+System_Boundary(c1, "Monolith") {
+    Container(monolith, "Backend API", "", "Allows admins to create/update/delete/get sensors data, for users to get/set status and temperature")
+}
+
+System(sensors, "sensors")
+
+Rel(admin, monolith, "Uses", "HTTPS")
+Rel(user, monolith, "Uses", "HTTPS")
+Rel(monolith, sensors, "Gets/sets data from/to", "HTTPS")
+@enduml

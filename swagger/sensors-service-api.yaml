@@ -1,0 +1,236 @@
+openapi: 3.0.3
+info:
+  title: Sensors Service API
+  version: 1.1.0
+  description: |
+    Sensors Service управляет сенсорами умного дома.
+    Чувствительные поля (endpointUrl, authToken) доступны только через отдельный endpoint /connection.
+
+servers:
+  - url: http://localhost:4001/sensors
+    description: Local development server
+
+tags:
+  - name: Sensors
+    description: CRUD и управление сенсорами пользователя
+
+paths:
+  /:
+    get:
+      tags: [Sensors]
+      summary: Получить список сенсоров пользователя
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: >
+            Идентификатор пользователя
+            Этот параметр используется только для учебных целей.
+            В реальном приложении userId извлекается из токена авторизации.
+      responses:
+        "200":
+          description: Список сенсоров пользователя
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sensor"
+        "404":
+          description: Пользователь не найден
+        "500":
+          description: Ошибка сервера
+    post:
+      tags: [Sensors]
+      summary: Создать новый сенсор
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSensorRequest"
+      responses:
+        "201":
+          description: Сенсор успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sensor"
+        "400":
+          description: Некорректные данные
+        "500":
+          description: Ошибка сервера
+
+  /{sensorId}:
+    get:
+      tags: [Sensors]
+      summary: Получить сенсор по ID
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Найденный сенсор
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sensor"
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+    put:
+      tags: [Sensors]
+      summary: Обновить сенсор
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSensorRequest"
+      responses:
+        "200":
+          description: Сенсор успешно обновлён
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sensor"
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+    delete:
+      tags: [Sensors]
+      summary: Удалить сенсор
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Сенсор успешно удалён
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+
+  /{sensorId}/connection:
+    put:
+      tags: [Sensors]
+      summary: Настройка технических данных сенсора
+      description: |
+        Позволяет задать endpoint и токен для сенсора.
+        Эти данные **не видны пользователю** при обычных запросах.
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор сенсора
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectionRequest"
+      responses:
+        "200":
+          description: Технические данные успешно сохранены
+        "403":
+          description: Пользователь не имеет прав на настройку
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+
+components:
+  schemas:
+    Sensor:
+      type: object
+      required: [id, userId, name, type, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "Front Gate Sensor"
+        type:
+          type: string
+          enum: [camera, gate, light, temperature]
+          example: "camera"
+        location:
+          type: string
+          example: "Front yard"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateSensorRequest:
+      type: object
+      required: [userId, name, type]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "Main Gate"
+        type:
+          type: string
+          enum: [camera, gate, light, temperature]
+        location:
+          type: string
+          example: "Garage entrance"
+
+    UpdateSensorRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Garage Gate Sensor"
+        type:
+          type: string
+          enum: [camera, gate, light, temperature]
+        location:
+          type: string
+          example: "Backyard"
+
+    ConnectionRequest:
+      type: object
+      required: [endpointUrl, authToken]
+      properties:
+        endpointUrl:
+          type: string
+          format: uri
+          example: "http://192.168.0.10"
+          description: URL сенсора для запроса состояния
+        authToken:
+          type: string
+          description: Токен для доступа к сенсору (шифруется при хранении)
+          example: "x9y8z7w6v5"

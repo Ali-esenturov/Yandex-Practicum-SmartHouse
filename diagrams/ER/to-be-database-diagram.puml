@@ -1,0 +1,49 @@
+@startuml
+!theme plain
+
+entity "users" as users {
+  * id : UUID <<PK>>
+  --
+  name : TEXT
+  email : TEXT
+  created_at : TIMESTAMP
+}
+
+entity "sensors" as sensors {
+  * id : UUID <<PK>>
+  --
+  user_id : UUID <<FK>>
+  name : TEXT
+  type : TEXT <<ENUM: gate, light, temperature, camera>>
+  endpoint_url : TEXT
+  auth_token : TEXT
+  location : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "camera_schedules" as camera_schedules {
+  * id : UUID <<PK>>
+  --
+  camera_id : UUID <<FK>>
+  interval_seconds : INT
+  is_active : BOOLEAN
+  last_snapshot_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "camera_snapshots" as camera_snapshots {
+  * id : UUID <<PK>>
+  --
+  camera_id : UUID <<FK>>
+  s3_path : TEXT
+  captured_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+' --- Relationships ---
+users ||--o{ sensors : "1 — N (owns)"
+sensors ||--o{ camera_schedules : "1 — N (for cameras only)"
+sensors ||--o{ camera_snapshots : "1 — N (camera source)"
+
+@enduml
