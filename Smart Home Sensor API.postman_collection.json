@@ -1,0 +1,517 @@
+{
+	"info": {
+		"_postman_id": "aea40f36-6660-4b47-88a1-544fa1a362bc",
+		"name": "Smart Home Sensor API",
+		"description": "A collection for testing the Smart Home Sensor Management API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "29406109"
+	},
+	"item": [
+		{
+			"name": "sensors",
+			"item": [
+				{
+					"name": "Create camera sensor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11\",\n    \"type\": \"camera\",\n    \"location\": \"Yard\",\n    \"name\": \"Front Camera\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4001/sensors"
+					},
+					"response": []
+				},
+				{
+					"name": "Create gates sensor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11\",\n    \"type\": \"gate\",\n    \"location\": \"Yard\",\n    \"name\": \"Front gates\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4001/sensors"
+					},
+					"response": []
+				},
+				{
+					"name": "Create lignt sensor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11\",\n    \"type\": \"light\",\n    \"location\": \"Living Room\",\n    \"name\": \"Living room light sensor\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4001/sensors"
+					},
+					"response": []
+				},
+				{
+					"name": "Create temperature sensor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": \"a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11\",\n    \"type\": \"temperature\",\n    \"location\": \"Bedroom\",\n    \"name\": \"Bedroom temperature sensor\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4001/sensors"
+					},
+					"response": []
+				},
+				{
+					"name": "Get sensors by userId",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:4001/sensors?userId=a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4001",
+							"path": [
+								"sensors"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get sensor by id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://localhost:4001/sensors/7dc40e6f-53e7-416f-a787-f44543c5b02f"
+					},
+					"response": []
+				},
+				{
+					"name": "Update sensor",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Backyard Camera\",\n    \"location\": \"Backyard\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4001/sensors/92f6d83d-e897-41f5-b11f-e6e583be8b9a"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete sensor",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "http://localhost:4001/sensors/92f6d83d-e897-41f5-b11f-e6e583be8b9a"
+					},
+					"response": []
+				},
+				{
+					"name": "Set device connection credentials",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"endpointUrl\": \"http://device-mock-ip:7000/mock-sensor\",\n  \"authToken\": \"abc123xyz\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4001/sensors/58ee0197-6438-4933-84f1-e11099c275ec/connection"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "commands executor",
+			"item": [
+				{
+					"name": "Send command to change gates state",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n//\"state\": \"closed\"\n  \"state\": \"open\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4003/commands/gates/ca6998ef-e657-48f5-ab08-795f307f8a39/state"
+					},
+					"response": []
+				},
+				{
+					"name": "Send command to change light state",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n//\"state\": \"off\"\n  \"state\": \"on\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4003/commands/lights/f0695400-a60a-4e6d-8541-3b74c3495d74/state"
+					},
+					"response": []
+				},
+				{
+					"name": "Send command to change state of temperature sensor",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"state\": \"off\",\n    \"value\": 44.3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4003/commands/temperature/143cb0ab-4ee4-4d81-b262-68f9a5052ebf/state"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "telemetry-service",
+			"item": [
+				{
+					"name": "Get current state by sensorId",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://localhost:4002/telemetry/sensors/143cb0ab-4ee4-4d81-b262-68f9a5052ebf/state"
+					},
+					"response": []
+				},
+				{
+					"name": "Get states of all sensors by userId and sensorType",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:4002/telemetry/sensors?userId=a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11&sensorType=temperature",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4002",
+							"path": [
+								"telemetry",
+								"sensors"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11"
+								},
+								{
+									"key": "sensorType",
+									"value": "temperature"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get states of all sensors by userId",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:4002/telemetry/sensors?userId=a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4002",
+							"path": [
+								"telemetry",
+								"sensors"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "camera-service",
+			"item": [
+				{
+					"name": "Get live snapshot by cameraId",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": "http://localhost:4004/cameras/snapshots/live/93f692fe-c592-4947-856d-5f09b9b9b288"
+					},
+					"response": []
+				},
+				{
+					"name": "Get history of snapshots by cameraId",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://localhost:4004/cameras/snapshots/history/93f692fe-c592-4947-856d-5f09b9b9b288"
+					},
+					"response": []
+				},
+				{
+					"name": "Create schedule for camera",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11\",\n  \"cameraId\": \"5a4c76f1-48b7-48db-88c5-fd15a23b917c\",\n  \"intervalSeconds\": 30,\n  \"isActive\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4004/cameras/schedules"
+					},
+					"response": []
+				},
+				{
+					"name": "Get schedules by userId",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:4004/cameras/schedules?userId=a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4004",
+							"path": [
+								"cameras",
+								"schedules"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update existing schedule by id",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"isActive\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:4004/cameras/schedules/e1ef85d4-d2db-460b-a79e-b5e6cc468466"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete schedule by id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "http://localhost:4004/cameras/schedules/93f692fe-c592-4947-856d-5f09b9b9b288"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "http://localhost:8080/health",
+				"description": "Check if the API is running"
+			},
+			"response": []
+		},
+		{
+			"name": "Get All Sensors by userID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "http://localhost:8080/api/v1/sensors/by-user-id/a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11",
+				"description": "Retrieve all sensors"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Sensor by ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "http://localhost:8080/api/v1/sensors/9bac8130-46bb-4d16-b6a3-3cc6bab9b6e7",
+				"description": "Retrieve a specific sensor by ID"
+			},
+			"response": []
+		},
+		{
+			"name": "Create Sensor",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"name\",\n    \"type\": \"temperature\",\n    \"location\": \"location\",\n    \"userId\": \"a2b7a6b2-4d23-4a41-9ef7-7cd3c99e9f11\"\n}"
+				},
+				"url": "http://localhost:8080/api/v1/sensors",
+				"description": "Create a new sensor"
+			},
+			"response": []
+		},
+		{
+			"name": "Update Sensor",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"test\",\n    \"location\": \"test\",\n    \"type\": \"light\"\n}"
+				},
+				"url": "http://localhost:8080/api/v1/sensors/9bac8130-46bb-4d16-b6a3-3cc6bab9b6e7",
+				"description": "Update an existing sensor"
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Sensor",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": "http://localhost:8080/api/v1/sensors/9bac8130-46bb-4d16-b6a3-3cc6bab9b6e7",
+				"description": "Delete a sensor"
+			},
+			"response": []
+		},
+		{
+			"name": "Update Sensor Value",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"value\": 30.5,\n    \"state\": \"on\"\n}"
+				},
+				"url": "http://localhost:8080/api/v1/sensors/aa678c9c-5fea-4716-a0d7-d5546511f9eb/value",
+				"description": "Update a sensor's value and status"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}

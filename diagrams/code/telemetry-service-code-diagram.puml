@@ -1,0 +1,35 @@
+@startuml
+' Telemetry-Service Code Diagram
+
+class TelemetryController {
+    +getSensorState(sensorId: string)
+    +getSensorsStateByUser(userId: string)
+}
+
+class TelemetryManager {
+    +getSensorState(sensorId: string)
+    +getSensorsStateByUser(userId: string)
+}
+
+class TelemetryRepository {
+    +findSensorById(sensorId: string): SensorEntity
+    +findSensorsByUserId(userId: string): List<SensorEntity>
+}
+
+class SensorClient {
+    +fetchCurrentState(sensor: SensorEntity): SensorState
+}
+
+' DTO / Entity
+class SensorEntity
+class SensorState
+
+' Relationships
+TelemetryController --> TelemetryManager : calls
+TelemetryManager --> TelemetryRepository : reads sensor metadata
+TelemetryManager --> SensorClient : fetches current state
+TelemetryRepository --> SensorEntity : manages
+SensorClient --> SensorState : returns
+TelemetryController --> SensorState
+
+@enduml

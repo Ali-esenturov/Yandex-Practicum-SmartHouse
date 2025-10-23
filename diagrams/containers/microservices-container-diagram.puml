@@ -1,0 +1,46 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(user, "User", "Controls and monitors home system via web or mobile app")
+
+System_Boundary(smarthome, "Smart Home System") {
+  
+  Container(apiGateway, "API Gateway", "Node.js", "Routes external API requests to microservices")
+
+  Container(sensorsService, "Sensors Service", "Node.js", "Manages sensor metadata (CRUD) and configurations")
+  Container(telemetryService, "Telemetry Service", "Node.js", "Fetches current state from static sensors like lights, heating, and gates")
+  Container(commandsExecutor, "Commands Executor", "Node.js", "Sends control commands to static sensors (e.g., turn on/off, open/close)")
+  Container(cameraService, "Camera Service", "Node.js", "Schedules and fetches snapshots from cameras, stores in S3, provides real-time and historical access")
+
+  ContainerDb(mainDb, "SmartHome DB", "PostgreSQL", "Stores sensor configurations, camera schedules, and related metadata")
+}
+
+System_Ext(s3, "S3 like storage", "Stores camera snapshots")
+System_Ext(devices, "IoT Devices", "Static sensors, actuators, and IP cameras")
+
+Rel(user, apiGateway, "Uses via web or mobile app", "HTTPS")
+Rel(apiGateway, sensorsService, "Manages sensors (CRUD)", "REST")
+Rel(apiGateway, telemetryService, "Requests current states", "REST")
+Rel(apiGateway, commandsExecutor, "Sends control commands", "REST")
+Rel(apiGateway, cameraService, "Requests snapshots / history", "REST")
+
+Rel(sensorsService, mainDb, "Reads/Writes sensor metadata", "SQL")
+Rel(cameraService, mainDb, "Reads/Writes schedules and camera configs", "SQL")
+Rel(telemetryService, mainDb, "Reads sensor configurations", "SQL")
+
+Rel(telemetryService, devices, "Fetches real-time sensor data", "HTTPS")
+Rel(commandsExecutor, devices, "Sends control commands", "HTTPS")
+Rel(cameraService, devices, "Fetches snapshots from cameras", "HTTPS")
+Rel(cameraService, s3, "Stores and retrieves snapshots", "HTTPS")
+
+' Layout hints to reduce line crossing
+Lay_D(apiGateway, mainDb)
+Lay_R(apiGateway, sensorsService)
+Lay_R(sensorsService, telemetryService)
+Lay_R(telemetryService, commandsExecutor)
+Lay_R(commandsExecutor, cameraService)
+Lay_D(cameraService, s3)
+Lay_D(telemetryService, devices)
+Lay_D(commandsExecutor, devices)
+
+@enduml

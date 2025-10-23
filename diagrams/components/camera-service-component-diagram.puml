@@ -1,0 +1,39 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+System_Ext(apiGateway, "API Gateway", "Routes user API requests to services")
+System_Ext(mainDb, "SmartHome DB", "PostgreSQL, stores camera schedules and metadata")
+System_Ext(devices, "IoT Devices", "IP cameras")
+System_Ext(s3, "S3 Storage", "Stores camera snapshots")
+
+' --- Components inside Camera Service ---
+Component(snapshotController, "SnapshotController", "Express.js", "Provides live snapshots and historical snapshots from S3")
+Component(scheduleController, "ScheduleController", "Express.js", "Handles creation, update, deletion of snapshot schedules (includes interval)")
+Component(scheduler, "Scheduler", "Node.js cron/worker", "Periodically checks schedules and triggers snapshot capture")
+Component(snapshotService, "SnapshotService", "TypeScript Service", "Fetches snapshots from cameras and stores/reads them via S3Client")
+Component(s3Client, "S3Client", "AWS SDK / MinIO client", "Encapsulates S3 operations for SnapshotService")
+Component(repository, "CameraRepository", "Knex / TypeORM", "Reads/writes camera metadata and schedules from/to DB")
+
+' --- Relationships ---
+Rel(apiGateway, snapshotController, "Requests live snapshot or historical snapshots", "REST")
+Rel(apiGateway, scheduleController, "Creates/updates snapshot schedules (intervals)", "REST")
+
+Rel(scheduleController, repository, "Writes/updates camera schedules (intervals) in DB", "SQL")
+Rel(scheduler, repository, "Reads schedules for cameras", "SQL")
+Rel(scheduler, snapshotService, "Triggers snapshot capture when schedule is due")
+Rel(snapshotController, snapshotService, "Requests snapshots (live or historical)")
+Rel(snapshotService, s3Client, "Reads/writes snapshots to S3")
+Rel(snapshotService, devices, "Fetches snapshots from cameras", "HTTP/RTSP")
+Rel(repository, mainDb, "Reads/Writes camera metadata and schedules", "SQL")
+Rel(s3Client, s3, "Uploads snapshots and retrieves historical images", "S3 API")
+
+' Layout hints for clarity
+Lay_D(snapshotController, snapshotService)
+Lay_D(scheduleController, repository)
+Lay_D(scheduler, snapshotService)
+Lay_D(snapshotService, s3Client)
+Lay_R(repository, mainDb)
+Lay_R(snapshotService, devices)
+Lay_D(s3Client, s3)
+
+@enduml

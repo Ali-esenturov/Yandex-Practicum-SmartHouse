@@ -1,0 +1,228 @@
+openapi: 3.0.3
+info:
+  title: Camera Service API
+  version: 1.0.0
+  description: >
+    Camera Service управляет расписаниями снимков и предоставляет доступ
+    к изображениям (live и историческим).
+
+servers:
+  - url: http://localhost:4004/cameras
+    description: Local development server
+
+tags:
+  - name: Schedules
+    description: Управление расписаниями камер
+  - name: Snapshots
+    description: Получение снимков
+
+paths:
+  /schedules:
+    get:
+      summary: Получить все активные расписания для пользователя
+      tags: [Schedules]
+      parameters:
+      - in: query
+        name: userId
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: >
+          Этот параметр используется только для учебных целей.
+          В реальном приложении userId извлекается из токена авторизации.
+      responses:
+        "200":
+          description: Список расписаний
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CameraSchedule'
+        "404":
+          description: Пользователь не найден
+        "500":
+          description: Ошибка сервера
+    post:
+      summary: Создать новое расписание для камеры
+      tags: [Schedules]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - cameraId
+                - intervalSeconds
+                - userId
+              properties:
+                userId:
+                  type: string
+                  format: uuid
+                  description: ID юзера, к которому относится камера
+                cameraId:
+                  type: string
+                  format: uuid
+                  description: ID камеры, зарегистрированной в sensors-service
+                intervalSeconds:
+                  type: integer
+                  min: 1
+                  description: Интервал между снимками в секундах (minimum 1)
+                isActive:
+                  type: boolean
+                  default: true
+      responses:
+        "201":
+          description: Расписание создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraSchedule'
+        "404":
+          description: Камера не найдена
+        "500":
+          description: Ошибка сервера
+
+  /schedules/{scheduleId}:
+    patch:
+      summary: Обновить существующее расписание
+      tags: [Schedules]
+      parameters:
+        - in: path
+          name: scheduleId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                intervalSeconds:
+                  type: integer
+                isActive:
+                  type: boolean
+              minProperties: 1
+      responses:
+        "200":
+          description: Расписание обновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraSchedule'
+        "404":
+          description: Расписание не найдено
+        "500":
+          description: Ошибка сервера
+    delete:
+      summary: Удалить расписание
+      tags: [Schedules]
+      parameters:
+        - in: path
+          name: scheduleId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Расписание удалено
+        "500":
+          description: Ошибка сервера
+
+  /snapshots/live/{cameraId}:
+    get:
+      summary: Получить live-снимок с камеры
+      tags: [Snapshots]
+      parameters:
+        - in: path
+          name: cameraId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Текущий снимок
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Камера не найдена или недоступна
+        "500":
+          description: Ошибка сервера
+
+  /snapshots/history/{cameraId}:
+    get:
+      summary: Получить снимки за период (через signed URL)
+      tags: [Snapshots]
+      parameters:
+        - in: path
+          name: cameraId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: from
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: to
+          required: true
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Массив подписанных ссылок на снимки в S3
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    url:
+                      type: string
+                      format: uri
+                      description: Подписанный URL для скачивания снимка
+                    timestamp:
+                      type: string
+                      format: date-time
+                      description: Время, когда был сделан снимок
+        "404":
+          description: Камера не найдена или недоступна
+        "500":
+          description: Ошибка сервера
+
+components:
+  schemas:
+    CameraSchedule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        cameraId:
+          type: string
+          format: uuid
+        intervalSeconds:
+          type: integer
+        isActive:
+          type: boolean
+        lastSnapshotAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time

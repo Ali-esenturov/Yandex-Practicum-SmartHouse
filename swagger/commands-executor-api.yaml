@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: Commands Executor API
+  version: 1.0.0
+  description: API для отправки команд к статическим сенсорам (ворота, свет, отопление).
+
+servers:
+  - url: http://localhost:4003/commands
+    description: Local development server
+
+tags:
+  - name: Commands
+    description: Отправка команд к сенсорам
+
+paths:
+  /gates/{sensorId}/state:
+    put:
+      tags: [Commands]
+      summary: Изменить состояние ворот
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор сенсора ворот
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GateCommandRequest"
+      responses:
+        "200":
+          description: Команда успешно выполнена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GateCommandResponse"
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+
+  /lights/{sensorId}/state:
+    put:
+      tags: [Commands]
+      summary: Включить или выключить свет
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор сенсора света
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LightCommandRequest"
+      responses:
+        "200":
+          description: Команда успешно выполнена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LightCommandResponse"
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+
+  /temperature/{sensorId}/state:
+    put:
+      tags: [Commands]
+      summary: Установить температуру и статус отопления
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор сенсора отопления
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemperatureCommandRequest"
+      responses:
+        "200":
+          description: Команда успешно выполнена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemperatureCommandResponse"
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+
+components:
+  schemas:
+    GateCommandRequest:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [open, closed]
+          description: Желаемое состояние ворот
+          example: "open"
+
+    GateCommandResponse:
+      type: object
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum: [open, closed]
+
+    LightCommandRequest:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [on, off]
+          description: Включить или выключить свет
+          example: "on"
+
+    LightCommandResponse:
+      type: object
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum: [on, off]
+
+    TemperatureCommandRequest:
+      type: object
+      required: [value, state]
+      properties:
+        value:
+          type: number
+          description: Желаемая температура в градусах Цельсия
+          example: 22
+        state:
+          type: string
+          enum: [on, off]
+          description: Включить или выключить отопление
+          example: "on"
+
+    TemperatureCommandResponse:
+      type: object
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        value:
+          type: number
+        state:
+          type: string
+          enum: [on, off]

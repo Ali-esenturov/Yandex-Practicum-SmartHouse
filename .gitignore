@@ -1,0 +1,16 @@
+.DS_Store
+
+apps/temperature-api/node_modules/
+apps/temperature-api/dist/
+
+apps/sensors-service/node_modules/
+apps/sensors-service/dist/
+
+apps/commands-executor/node_modules/
+apps/commands-executor/dist/
+
+apps/telemetry-service/node_modules/
+apps/telemetry-service/dist/
+
+apps/camera-service/node_modules/
+apps/camera-service/dist/

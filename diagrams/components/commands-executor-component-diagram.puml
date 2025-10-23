@@ -1,0 +1,23 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+System_Ext(apiGateway, "API Gateway", "Routes user API requests to services")
+System_Ext(devices, "IoT Devices", "Static sensors like gates, lights, heating")
+
+' --- Components inside Commands Executor ---
+Component(controller, "CommandsController", "Express.js", "Handles incoming REST API requests to control sensors")
+Component(service, "CommandsManager", "TypeScript Service", "Sends commands to static sensors based on user requests")
+Component(repository, "SensorsRepository", "Knex / TypeORM", "Reads sensor configuration from DB to know how to address devices")
+
+' --- Relationships ---
+Rel(apiGateway, controller, "Sends control commands (open/close/set)", "REST")
+Rel(controller, service, "Delegates sending commands to manager")
+Rel(service, repository, "Reads sensor configuration (ID, protocol, type)", "SQL")
+Rel(service, devices, "Sends commands to sensors", "REST")
+
+' Layout hints for cleaner diagram
+Lay_D(controller, service)
+Lay_D(service, repository)
+Lay_R(service, devices)
+
+@enduml

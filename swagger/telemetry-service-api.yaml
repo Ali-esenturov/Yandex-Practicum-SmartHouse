@@ -1,0 +1,140 @@
+openapi: 3.0.3
+info:
+  title: Telemetry Service API
+  version: 1.0.0
+  description: API для получения текущего состояния статических сенсоров (ворота, свет, отопление).
+
+servers:
+  - url: http://localhost:4002/telemetry
+    description: Local development server
+
+tags:
+  - name: Telemetry
+    description: Получение состояния сенсоров
+
+paths:
+  /sensors:
+    get:
+      tags: [Telemetry]
+      summary: Получить все сенсоры пользователя с актуальным состоянием
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор пользователя
+        - in: query
+          name: sensorType
+          required: false
+          schema:
+            type: string
+            enum:
+              - temperature
+              - light
+              - gate
+      responses:
+        "200":
+          description: Список сенсоров с актуальным состоянием
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  oneOf:
+                    - $ref: "#/components/schemas/GateState"
+                    - $ref: "#/components/schemas/LightState"
+                    - $ref: "#/components/schemas/TemperatureState"
+        "404":
+          description: Пользователь не найден
+        "500":
+          description: Ошибка сервера
+
+  /sensors/{sensorId}/state:
+    get:
+      tags: [Telemetry]
+      summary: Получить текущее состояние конкретного сенсора
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Идентификатор сенсора
+      responses:
+        "200":
+          description: Текущее состояние сенсора
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/GateState"
+                  - $ref: "#/components/schemas/LightState"
+                  - $ref: "#/components/schemas/TemperatureState"
+        "404":
+          description: Сенсор не найден
+        "500":
+          description: Ошибка сервера
+
+components:
+  schemas:
+    GateState:
+      type: object
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [gate]
+        name:
+          type: string
+        location:
+          type: string
+        state:
+          type: string
+          enum: [open, closed]
+        timestamp:
+          type: string
+          format: date-time
+
+    LightState:
+      type: object
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [light]
+        name:
+          type: string
+        location:
+          type: string
+        state:
+          type: string
+          enum: [on, off]
+
+    TemperatureState:
+      type: object
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [temperature]
+        name:
+          type: string
+        location:
+          type: string
+        temperature:
+          type: number
+        status:
+          type: string
+          enum: [on, off]
+        timestamp:
+          type: string
+          format: date-time

@@ -1,0 +1,33 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+System_Ext(apiGateway, "API Gateway", "Routes user API requests to services")
+System_Ext(mainDb, "SmartHome DB", "PostgreSQL, stores sensors metadata")
+System_Ext(telemetryService, "Telemetry Service", "Fetches current states from sensors")
+System_Ext(commandsExecutor, "Commands Executor", "Sends commands to sensors")
+System_Ext(cameraService, "Camera Service", "Schedules and fetches snapshots")
+
+' --- Components inside Sensors Service ---
+Component(controller, "SensorsController", "Express.js", "Handles incoming REST API requests from API Gateway")
+Component(service, "SensorsManager", "TypeScript Service", "Implements business logic for creating, updating, and deleting sensors")
+Component(repository, "SensorsRepository", "Knex / TypeORM", "Provides DB access for sensors metadata")
+Component(validator, "SchemaValidator", "Joi", "Validates incoming payloads before processing")
+
+' --- Relationships ---
+Rel(apiGateway, controller, "Sends CRUD requests (create/update/delete/read sensors)", "REST")
+Rel(controller, service, "Delegates business logic calls")
+Rel(service, repository, "Reads/Writes sensor records", "SQL")
+Rel(service, validator, "Validates input data", "in-memory")
+Rel(repository, mainDb, "Executes SQL queries")
+
+Rel(telemetryService, service, "Reads sensor configurations (e.g., type, ID, protocol)", "REST")
+Rel(commandsExecutor, service, "Reads sensor metadata to send commands", "REST")
+Rel(cameraService, service, "Reads camera configurations", "REST")
+
+' Layout hints for cleaner diagram
+Lay_D(controller, service)
+Lay_D(service, repository)
+Lay_R(repository, mainDb)
+Lay_R(service, validator)
+
+@enduml
