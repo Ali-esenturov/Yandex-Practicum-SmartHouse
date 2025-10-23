@@ -16,8 +16,14 @@ telemetryRouter.get("/sensors/:sensorId/state", async (req, res) => {
 });
 
 telemetryRouter.get("/sensors", async (req, res) => {
-  const { userId } = req.query;
+  const { userId, sensorType } = req.query;
   if (!userId || typeof userId !== "string") return res.status(400).send("Missing userId");
-  const states = await manager.getSensorsStateByUser(userId);
-  res.json(states);
+
+  if (!sensorType) {
+    const states = await manager.getSensorsStateByUser(userId);
+    return res.json(states);
+  }
+
+  const states = await manager.getSensorsStateByUserAndType(userId, sensorType as string);
+  return res.json(states);
 });

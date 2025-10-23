@@ -29,15 +29,16 @@ type SensorCreate struct {
 	Name     string     `json:"name" binding:"required"`
 	Type     SensorType `json:"type" binding:"required"`
 	Location string     `json:"location" binding:"required"`
-	Unit     string     `json:"unit"`
+	UserId   string     `json:"userId" binding:"required"`
 }
 
-// SensorUpdate represents the data that can be updated for a sensor
-type SensorUpdate struct {
-	Name     string     `json:"name"`
-	Type     SensorType `json:"type"`
-	Location string     `json:"location"`
-	Value    *float64   `json:"value"`
-	Unit     string     `json:"unit"`
-	Status   string     `json:"status"`
+type UpdateSensorRequest struct {
+	Name     string `json:"name,omitempty"`
+	Type     SensorType `json:"type,omitempty"`
+	Location string `json:"location,omitempty"`
+}
+
+type TemperatureCommandRequest struct {
+	State string   `json:"state,omitempty"`
+	Value *float64 `json:"value,omitempty"`
 }

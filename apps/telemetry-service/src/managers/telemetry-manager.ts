@@ -19,4 +19,10 @@ export class TelemetryManager {
     const states = await Promise.all(sensors.map((s) => this.client.fetchCurrentState(s)));
     return states;
   }
+
+  async getSensorsStateByUserAndType(userId: string, type: string): Promise<SensorState[]> {
+    const sensors = await this.repo.findSensorsByUserIdAndType(userId, type);
+    const states = await Promise.all(sensors.map((s) => this.client.fetchCurrentState(s)));
+    return states;
+  }
 }

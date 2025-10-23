@@ -30,6 +30,16 @@ paths:
             Идентификатор пользователя
             Этот параметр используется только для учебных целей.
             В реальном приложении userId извлекается из токена авторизации.
+        - in: query
+          name: sensorType
+          required: false
+          schema:
+            type: string
+            enum:
+              - temperature
+              - light
+              - gate
+              - camera
       responses:
         "200":
           description: Список сенсоров пользователя

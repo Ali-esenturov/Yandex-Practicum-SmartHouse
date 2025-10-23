@@ -43,4 +43,11 @@ export class SensorsRepository {
   async findByUserId(userId: string): Promise<SensorEntity[]> {
     return await db(this.tableName).where({ user_id: userId }).select();
   }
+
+  async findByUserIdAndSensorType(userId: string, sensorType: string): Promise<SensorEntity[]> {
+    return await db(this.tableName).where({
+      user_id: userId,
+      type: sensorType
+    }).select();
+  }
 }

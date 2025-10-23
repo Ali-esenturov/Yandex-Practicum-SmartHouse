@@ -1,11 +1,8 @@
 package handlers
 
 import (
-	"context"
-	"fmt"
 	"log"
 	"net/http"
-	"strconv"
 
 	"smarthome/db"
 	"smarthome/models"
@@ -18,13 +15,25 @@ import (
 type SensorHandler struct {
 	DB                 *db.DB
 	TemperatureService *services.TemperatureService
+	TelemetryService *services.TelemetryService
+	SensorsService *services.SensorsService
+	CommandsExecutorService *services.CommandsExecutorService
 }
 
 // NewSensorHandler creates a new SensorHandler
-func NewSensorHandler(db *db.DB, temperatureService *services.TemperatureService) *SensorHandler {
+func NewSensorHandler(
+	db *db.DB,
+	temperatureService *services.TemperatureService,
+	telemetryService *services.TelemetryService,
+	sensorsService *services.SensorsService,
+	commandsExecutorService *services.CommandsExecutorService,
+) *SensorHandler {
 	return &SensorHandler{
 		DB:                 db,
 		TemperatureService: temperatureService,
+		TelemetryService: 	telemetryService,
+		SensorsService: 		sensorsService,
+		CommandsExecutorService: commandsExecutorService,
 	}
 }
 
@@ -32,100 +41,36 @@ func NewSensorHandler(db *db.DB, temperatureService *services.TemperatureService
 func (h *SensorHandler) RegisterRoutes(router *gin.RouterGroup) {
 	sensors := router.Group("/sensors")
 	{
-		sensors.GET("", h.GetSensors)
+		sensors.GET("/by-user-id/:userId", h.GetSensorsWithUserId)
 		sensors.GET("/:id", h.GetSensorByID)
 		sensors.POST("", h.CreateSensor)
 		sensors.PUT("/:id", h.UpdateSensor)
 		sensors.DELETE("/:id", h.DeleteSensor)
 		sensors.PATCH("/:id/value", h.UpdateSensorValue)
-		sensors.GET("/temperature/:location", h.GetTemperatureByLocation)
 	}
-}
-
-// GetSensors handles GET /api/v1/sensors
-func (h *SensorHandler) GetSensors(c *gin.Context) {
-	sensors, err := h.DB.GetSensors(context.Background())
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	// Update temperature sensors with real-time data from the external API
-	for i, sensor := range sensors {
-		if sensor.Type == models.Temperature {
-			tempData, err := h.TemperatureService.GetTemperatureByID(fmt.Sprintf("%d", sensor.ID))
-			if err == nil {
-				// Update sensor with real-time data
-				sensors[i].Value = tempData.Value
-				sensors[i].Status = tempData.Status
-				sensors[i].LastUpdated = tempData.Timestamp
-				log.Printf("Updated temperature data for sensor %d from external API", sensor.ID)
-			} else {
-				log.Printf("Failed to fetch temperature data for sensor %d: %v", sensor.ID, err)
-			}
-		}
-	}
-
-	c.JSON(http.StatusOK, sensors)
 }
 
 // GetSensorByID handles GET /api/v1/sensors/:id
 func (h *SensorHandler) GetSensorByID(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid sensor ID"})
+	sensorID := c.Param("id")
+	if sensorID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Sensor ID is required"})
 		return
 	}
 
-	sensor, err := h.DB.GetSensorByID(context.Background(), id)
+	sensorData, err := h.TelemetryService.GetSensorData(sensorID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Sensor not found"})
-		return
-	}
-
-	// If this is a temperature sensor, fetch real-time data from the temperature API
-	if sensor.Type == models.Temperature {
-		tempData, err := h.TemperatureService.GetTemperatureByID(fmt.Sprintf("%d", sensor.ID))
-		if err == nil {
-			// Update sensor with real-time data
-			sensor.Value = tempData.Value
-			sensor.Status = tempData.Status
-			sensor.LastUpdated = tempData.Timestamp
-			log.Printf("Updated temperature data for sensor %d from external API", sensor.ID)
-		} else {
-			log.Printf("Failed to fetch temperature data for sensor %d: %v", sensor.ID, err)
+		if err.Error() == "Sensor not found" {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Sensor not found"})
+			return
 		}
-	}
 
-	c.JSON(http.StatusOK, sensor)
-}
-
-// GetTemperatureByLocation handles GET /api/v1/sensors/temperature/:location
-func (h *SensorHandler) GetTemperatureByLocation(c *gin.Context) {
-	location := c.Param("location")
-	if location == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Location is required"})
+		log.Printf("Failed to fetch data for sensor %s from telemetry-service: %v", sensorID, err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch sensor data"})
 		return
 	}
 
-	// Fetch temperature data from the external API
-	tempData, err := h.TemperatureService.GetTemperature(location)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": fmt.Sprintf("Failed to fetch temperature data: %v", err),
-		})
-		return
-	}
-
-	// Return the temperature data
-	c.JSON(http.StatusOK, gin.H{
-		"location":    tempData.Location,
-		"value":       tempData.Value,
-		"unit":        tempData.Unit,
-		"status":      tempData.Status,
-		"timestamp":   tempData.Timestamp,
-		"description": tempData.Description,
-	})
+	c.JSON(http.StatusOK, sensorData)
 }
 
 // CreateSensor handles POST /api/v1/sensors
@@ -136,7 +81,7 @@ func (h *SensorHandler) CreateSensor(c *gin.Context) {
 		return
 	}
 
-	sensor, err := h.DB.CreateSensor(context.Background(), sensorCreate)
+	sensor, err := h.SensorsService.CreateSensor(sensorCreate)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -147,36 +92,51 @@ func (h *SensorHandler) CreateSensor(c *gin.Context) {
 
 // UpdateSensor handles PUT /api/v1/sensors/:id
 func (h *SensorHandler) UpdateSensor(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid sensor ID"})
+	sensorID := c.Param("id")
+	if sensorID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{ "error": "sensorID is required" })
 		return
 	}
 
-	var sensorUpdate models.SensorUpdate
+	var sensorUpdate models.UpdateSensorRequest
 	if err := c.ShouldBindJSON(&sensorUpdate); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	sensor, err := h.DB.UpdateSensor(context.Background(), id, sensorUpdate)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+	// --- Send to sensors-service ---
+	if sensorUpdate.Name != "" || sensorUpdate.Type != "" || sensorUpdate.Location != "" {
+		sensorsReq := &models.UpdateSensorRequest{
+			Name:     sensorUpdate.Name,
+			Type:     sensorUpdate.Type,
+			Location: sensorUpdate.Location,
+		}
+		if err := h.SensorsService.UpdateSensor(sensorID, sensorsReq); err != nil {
+			if err.Error() == "Sensor not found" {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Sensor not found"})
+				return
+			}
+
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+	} else {
+		c.JSON(http.StatusBadRequest, gin.H{"status": "nothing to update"})
 	}
 
-	c.JSON(http.StatusOK, sensor)
+	c.JSON(http.StatusOK, gin.H{"status": "updated successfully"})
 }
 
 // DeleteSensor handles DELETE /api/v1/sensors/:id
 func (h *SensorHandler) DeleteSensor(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid sensor ID"})
+	sensorID := c.Param("id")
+
+	if sensorID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Sensor ID is required"})
 		return
 	}
 
-	err = h.DB.DeleteSensor(context.Background(), id)
+	err := h.SensorsService.DeleteSensor(sensorID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -187,27 +147,47 @@ func (h *SensorHandler) DeleteSensor(c *gin.Context) {
 
 // UpdateSensorValue handles PATCH /api/v1/sensors/:id/value
 func (h *SensorHandler) UpdateSensorValue(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid sensor ID"})
+	sensorID := c.Param("id")
+	if sensorID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{ "error": "sensorID is required" })
 		return
 	}
 
-	var request struct {
-		Value  float64 `json:"value" binding:"required"`
-		Status string  `json:"status" binding:"required"`
-	}
-
-	if err := c.ShouldBindJSON(&request); err != nil {
+	var temperatureCommandRequest models.TemperatureCommandRequest
+	if err := c.ShouldBindJSON(&temperatureCommandRequest); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	err = h.DB.UpdateSensorValue(context.Background(), id, request.Value, request.Status)
+	// --- Send to commands-executor ---
+	if temperatureCommandRequest.State != "" || temperatureCommandRequest.Value != nil {
+		cmdReq := &models.TemperatureCommandRequest{
+			State: temperatureCommandRequest.State,
+			Value: temperatureCommandRequest.Value,
+		}
+		if err := h.CommandsExecutorService.SendTemperatureCommand(sensorID, cmdReq); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+	} else {
+		c.JSON(http.StatusBadRequest, gin.H{"status": "command is empty"})
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Change state and value command is sent successfully"})
+}
+
+func (h *SensorHandler) GetSensorsWithUserId(c *gin.Context) {
+	userId := c.Param("userId")
+	if userId == "" {
+		c.JSON(http.StatusBadRequest, gin.H{ "error": "userId is required" })
+		return
+	}
+
+	sensors, err := h.TelemetryService.GetSensorsByType(userId, "temperature")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Sensor value updated successfully"})
+	c.JSON(http.StatusOK, sensors)
 }

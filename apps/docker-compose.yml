@@ -142,15 +142,17 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      temperature-api:
-        condition: service_started
       sensors-service:
         condition: service_started
       commands-executor:
         condition: service_started
+      telemetry-service:
+        condition: service_started
     environment:
       - DATABASE_URL=postgres://postgres:postgres@postgres:5432/smarthome
-      - TEMPERATURE_API_URL=http://temperature-api:8081
+      - SENSORS_SERVICE_URL=http://sensors-service:4001
+      - COMMANDS_EXECUTOR_URL=http://commands-executor:4003/commands
+      - TELEMETRY_SERVICE_URL=http://telemetry-service:4002/telemetry
     ports:
       - "8080:8080"
     restart: unless-stopped

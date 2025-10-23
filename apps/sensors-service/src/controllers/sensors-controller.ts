@@ -50,12 +50,22 @@ export class SensorsController {
     res.json(sanitize(s));
   }
 
-  async getSensorsByUser(req: Request, res: Response) {
+  async getSensorsByUserAndType(req: Request, res: Response) {
     const userId = req.query.userId as string;
+    const sensorType = req.query.sensorType as string;
+
     if (!userId) return res.status(400).json({ message: "userId required" });
-    const sensors = await manager.getSensorsByUser(userId);
+
+    let sensors = [];
+
+    if (!sensorType) {
+      sensors = await manager.getSensorsByUser(userId);
+    } else {
+      sensors = await manager.getSensorsByUserAndType(userId, sensorType);
+    }
+
     if (sensors.length === 0) return res.status(404).json({ message: "User not found or has no sensors" });
-    res.json(sensors.map(sanitize));
+    res.json(sensors.map(sanitize)); 
   }
 
   async setConnection(req: Request, res: Response) {

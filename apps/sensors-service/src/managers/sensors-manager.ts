@@ -27,6 +27,10 @@ export class SensorsManager {
     return this.repo.findByUserId(userId);
   }
 
+  async getSensorsByUserAndType(userId: string, sensorType: string): Promise<SensorEntity[]> {
+    return this.repo.findByUserIdAndSensorType(userId, sensorType);
+  }
+
   async setConnection(id: string, endpointUrl: string, authToken: string): Promise<boolean> {
     const encrypted = encryptText(authToken);
     const sensor = await this.repo.findById(id);

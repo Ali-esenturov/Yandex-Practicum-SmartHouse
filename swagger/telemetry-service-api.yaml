@@ -25,6 +25,15 @@ paths:
             type: string
             format: uuid
           description: Идентификатор пользователя
+        - in: query
+          name: sensorType
+          required: false
+          schema:
+            type: string
+            enum:
+              - temperature
+              - light
+              - gate
       responses:
         "200":
           description: Список сенсоров с актуальным состоянием

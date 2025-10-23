@@ -52,7 +52,7 @@ A Postman collection is provided for testing the API. Import the `smarthome-api.
 ## API Endpoints
 
 - `GET /health` - Health check
-- `GET /api/v1/sensors` - Get all sensors
+- `GET /api/v1/by-user-id/:userId` - Get all sensors by user
 - `GET /api/v1/sensors/:id` - Get a specific sensor
 - `POST /api/v1/sensors` - Create a new sensor
 - `PUT /api/v1/sensors/:id` - Update a sensor

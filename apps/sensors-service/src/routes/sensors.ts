@@ -3,7 +3,7 @@ import { sensorsController } from "../controllers/sensors-controller.js";
 
 const router = express.Router();
 
-router.get("/", sensorsController.getSensorsByUser.bind(sensorsController));
+router.get("/", sensorsController.getSensorsByUserAndType.bind(sensorsController));
 router.post("/", sensorsController.createSensor.bind(sensorsController));
 router.get("/:sensorId", sensorsController.getSensor.bind(sensorsController));
 router.put("/:sensorId", sensorsController.updateSensor.bind(sensorsController));
